@@ -1,0 +1,20 @@
+[
+    {
+        "name": "Alice",
+        "email": "alice@email.com",
+        "phone": "612345678",
+        "category": "Friend"
+    },
+    {
+        "name": "Bob",
+        "email": "bob@email.com",
+        "phone": "612345679",
+        "category": "Work"
+    },
+    {
+        "name": "Carol",
+        "email": "carol@email.com",
+        "phone": "612345680",
+        "category": "Family"
+    }
+]
