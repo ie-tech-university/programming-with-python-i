@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Alice",
+    "email": "alice@email.com",
+    "phone": "612345678",
+    "category": "Friend"
+  },
+  {
+    "name": "Bob Martin",
+    "email": "bob@work.com",
+    "phone": "+34 600 111 222",
+    "category": "Work"
+  },
+  {
+    "name": "Carmen",
+    "email": "carmen@family.es",
+    "phone": "655-444-333",
+    "category": "Family"
+  },
+  {
+    "name": "Dan",
+    "email": "dan@work.com",
+    "phone": "699887766",
+    "category": "Work"
+  }
+]
