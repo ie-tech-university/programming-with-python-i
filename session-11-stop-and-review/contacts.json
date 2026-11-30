@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Alice",
+    "email": "alice@email.com",
+    "phone": "612345678",
+    "category": "Friend"
+  },
+  {
+    "name": "Bob Lee",
+    "email": "bob@work.es",
+    "phone": "+34 612 345 679",
+    "category": "Work"
+  },
+  {
+    "name": "Mum",
+    "email": "mum@home.ph",
+    "phone": "917 123 4567",
+    "category": "Family"
+  }
+]
