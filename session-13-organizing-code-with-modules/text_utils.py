@@ -2,8 +2,8 @@ import re
 
 
 def clean_text(text: str) -> str:
-    # split() with no args already handles tabs, newlines and repeated spaces
-    return " ".join(text.split())
+    words = text.split()
+    return " ".join(words)
 
 
 def count_words(text: str) -> int:
@@ -14,7 +14,6 @@ def count_words(text: str) -> int:
 
 
 def extract_emails(text: str) -> list[str]:
-    # only checks the shape of the address, not if it really exists
     pattern = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-zA-Z]{2,}"
     return re.findall(pattern, text)
 
