@@ -1,0 +1,1 @@
+Demo project for inventory management
