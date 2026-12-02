@@ -18,7 +18,7 @@ def count_words(text: str) -> int:
 def extract_emails(text: str) -> list[str]:
     # TODO: return every email-shaped string (use re.findall)
     cleaned = text.strip()
-    pattern = r"[\w.%+-]+@[\S]+\.[a-zA-Z]{2,}"
+    pattern = r"[\w.%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}"
     return re.findall(pattern, cleaned)
 
 
