@@ -1,6 +1,6 @@
 # Save as app.py and run with: uv run app.py
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, redirect, render_template, request, url_for, jsonify
 from markupsafe import escape
 
 
@@ -65,6 +65,33 @@ def new_expense():
     EXPENSES.append({"id": new_id, "category": category, "amount": amount})
     # Post/Redirect/Get: refreshing the list won't resubmit the form
     return redirect(url_for("expenses"))
+
+# TODO: GET /api/expenses -> return all as JSON
+@app.route("/api/expenses")
+def api_expenses():
+    return jsonify(EXPENSES)
+
+# TODO: POST /api/expenses -> validate request.get_json(), add the expense, return it with 201
+@app.route("/api/expenses", methods=["POST"])
+def api_create_expense():
+    data = request.get_json(silent=True) or {}
+    category = data.get("category")
+    amount = data.get("amount")
+    if not category or not isinstance(amount, (int, float)):
+        error = "category and a numeric amount are required"
+        return jsonify({"error": error}), 400
+    expense = {"id": len(EXPENSES) + 1,
+               "category": category, "amount": amount}
+    EXPENSES.append(expense)
+    return jsonify(expense), 201
+
+# TODO: GET /api/expenses/<int:expense_id> -> return one or 404
+@app.route("/api/expenses/<int:expense_id>")
+def api_expense(expense_id):
+    for expense in EXPENSES:
+        if expense["id"] == expense_id:
+            return jsonify(expense)
+    return jsonify({"error": "Expense not found"}), 404
 
 if __name__ == "__main__":
     # Port 5000 is taken by the AirPlay Receiver on macOS
