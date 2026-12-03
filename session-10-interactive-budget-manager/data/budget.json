@@ -1,0 +1,23 @@
+[
+  {
+    "amount": 2000.0,
+    "category": "Salary",
+    "description": "Salary from corporate job",
+    "is_income": true,
+    "date": "2026-12-03"
+  },
+  {
+    "amount": 800.0,
+    "category": "Housing",
+    "description": "4",
+    "is_income": false,
+    "date": "2026-12-03"
+  },
+  {
+    "amount": 15.0,
+    "category": "Transport",
+    "description": "transport card",
+    "is_income": false,
+    "date": "2026-12-03"
+  }
+]

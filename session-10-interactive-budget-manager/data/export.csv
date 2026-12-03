@@ -1,0 +1,4 @@
+date,category,description,amount,is_income
+2026-12-03,Salary,Salary from corporate job,2000.0,True
+2026-12-03,Housing,4,800.0,False
+2026-12-03,Transport,transport card,15.0,False
