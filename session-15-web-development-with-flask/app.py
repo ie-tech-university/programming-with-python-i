@@ -36,7 +36,10 @@ def greet(name):
 
 @app.route("/expenses/<int:expense_id>")
 def show_expense(expense_id):
-    return f"Expense #{expense_id}"
+    for e in EXPENSES:
+        if e["id"] == expense_id:
+            return f"{e['category']}: ${e['amount']:.2f}"
+    abort(404)
 
 if __name__ == "__main__":
     # Port 5000 is taken by the AirPlay Receiver on macOS
