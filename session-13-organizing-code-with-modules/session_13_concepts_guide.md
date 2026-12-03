@@ -1,4 +1,5 @@
 # Session XIII: Concepts Guide
+
 ## Organizing Code with Modules
 
 This session covers how to split a program into modules and packages, how Python finds the code you import, how the `__name__` guard separates importing from running, which standard-library modules to reach for first, and how to add third-party packages to a project with uv.
@@ -280,16 +281,16 @@ Start simply, then extract a module when a clear responsibility emerges.
 
 Modules that ship with Python, so you do not have to reinvent them.
 
-| Module | Use it for |
-|--------|------------|
-| `pathlib` | Paths: `/` to join, `.exists()`, `.mkdir()` |
-| `json` | Python data ↔ JSON text |
-| `csv` | Tabular text with correct quoting |
-| `datetime` | Dates and times, not plain strings |
-| `re` | Regular expressions |
-| `collections` | `Counter`, `defaultdict` |
-| `argparse` | Command-line options |
-| `os` | Environment variables, OS services |
+| Module          | Use it for                                        |
+| --------------- | ------------------------------------------------- |
+| `pathlib`     | Paths: `/` to join, `.exists()`, `.mkdir()` |
+| `json`        | Python data ↔ JSON text                          |
+| `csv`         | Tabular text with correct quoting                 |
+| `datetime`    | Dates and times, not plain strings                |
+| `re`          | Regular expressions                               |
+| `collections` | `Counter`, `defaultdict`                      |
+| `argparse`    | Command-line options                              |
+| `os`          | Environment variables, OS services                |
 
 **How to read this example:** `Counter` tallies values and `most_common()` returns (value, count) pairs; `defaultdict(list)` creates the empty list the first time a key is used; `Path` joins paths with `/` and creates folders and files.
 
@@ -341,6 +342,7 @@ A teammate then runs `uv sync` to get the same environment. Install only the lib
 A module is not just a place to put functions. It is a unit of responsibility.
 
 A good rule is:
+
 - one module handles one area of concern
 - one function does one job well
 - the main script coordinates the flow rather than containing all logic
@@ -416,6 +418,7 @@ A clean project is easier to extend and much easier to debug.
 ## 9. Professional Project Hygiene
 
 Before a project is considered complete, ask:
+
 - Are modules predictable and reusable?
 - Are import names clear and small?
 - Are the entry points easy to run?
