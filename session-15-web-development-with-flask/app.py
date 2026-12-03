@@ -1,6 +1,6 @@
 # Save as app.py and run with: uv run app.py
 
-from flask import Flask, abort
+from flask import Flask, abort, render_template
 from markupsafe import escape
 
 
@@ -40,6 +40,10 @@ def show_expense(expense_id):
         if e["id"] == expense_id:
             return f"{e['category']}: ${e['amount']:.2f}"
     abort(404)
+
+@app.route("/expenses")
+def expenses():
+    return render_template("expenses.html", expenses=EXPENSES)
 
 if __name__ == "__main__":
     # Port 5000 is taken by the AirPlay Receiver on macOS
