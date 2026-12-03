@@ -1,6 +1,6 @@
 # Save as app.py and run with: uv run app.py
 
-from flask import Flask, abort, render_template
+from flask import Flask, abort, redirect, render_template, request, url_for
 from markupsafe import escape
 
 
@@ -44,6 +44,27 @@ def show_expense(expense_id):
 @app.route("/expenses")
 def expenses():
     return render_template("expenses.html", expenses=EXPENSES)
+
+@app.route("/expenses/new", methods=["GET", "POST"])
+def new_expense():
+    if request.method == "GET":
+        return render_template("expense_form.html")
+
+    # Form values always arrive as strings
+    category = request.form.get("category", "").strip()
+    amount_text = request.form.get("amount", "").strip()
+
+    if not category:
+        return "Category is required", 400
+    try:
+        amount = float(amount_text)
+    except ValueError:
+        return "Amount must be a number", 400
+
+    new_id = max((e["id"] for e in EXPENSES), default=0) + 1
+    EXPENSES.append({"id": new_id, "category": category, "amount": amount})
+    # Post/Redirect/Get: refreshing the list won't resubmit the form
+    return redirect(url_for("expenses"))
 
 if __name__ == "__main__":
     # Port 5000 is taken by the AirPlay Receiver on macOS
