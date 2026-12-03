@@ -1,6 +1,6 @@
 # Save as app.py and run with: uv run app.py
 
-from flask import Flask, abort, redirect, render_template, request, url_for, jsonify
+from flask import Flask, abort, redirect, render_template, render_template_string, request, url_for, jsonify
 from markupsafe import escape
 
 
@@ -92,6 +92,39 @@ def api_expense(expense_id):
         if expense["id"] == expense_id:
             return jsonify(expense)
     return jsonify({"error": "Expense not found"}), 404
+
+# Exercise 6: "/" is already the home page here, so the form lives at /signup
+SIGNUP_FORM_HTML = """
+<h1>Sign up</h1>
+{% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+<form method="post">
+  <label>Name <input name="name" value="{{ name }}"></label>
+  <label>Email <input name="email" value="{{ email }}"></label>
+  <button type="submit">Submit</button>
+</form>
+"""
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    if request.method == "POST":
+        # strip() so input of only spaces counts as empty
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+
+        if not name or not email:
+            # Show the form again with an error, keeping what the user typed
+            error = "Both name and email are required."
+            return render_template_string(SIGNUP_FORM_HTML, error=error,
+                                          name=name, email=email), 400
+
+        # Post/Redirect/Get: refreshing the success page won't resubmit
+        return redirect(url_for("signup_success"))
+
+    return render_template_string(SIGNUP_FORM_HTML, error=None, name="", email="")
+
+@app.route("/signup/success")
+def signup_success():
+    return "Success!"
 
 if __name__ == "__main__":
     # Port 5000 is taken by the AirPlay Receiver on macOS
