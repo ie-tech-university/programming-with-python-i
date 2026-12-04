@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Expenses</h2>
+<table border="1" cellpadding="6">
+  <tr>
+    <th>ID</th>
+    <th>Category</th>
+    <th>Amount</th>
+    <th>Description</th>
+  </tr>
+  {% for e in expenses %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.category }}</td>
+    <td>${{ "%.2f"|format(e.amount) }}</td>
+    <td>{{ e.description }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p><a href="/expenses/new">Add new expense</a></p>
+{% endblock %}

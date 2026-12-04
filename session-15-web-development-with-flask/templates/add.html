@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add Expense</h2>
+<form method="post">
+  <p>
+    <label>Category: <input name="category" placeholder="Food"></label>
+  </p>
+  <p>
+    <label>Amount: <input name="amount" placeholder="25.50"></label>
+  </p>
+  <p>
+    <label>Description: <input name="description" placeholder="Lunch"></label>
+  </p>
+  <button type="submit">Add</button>
+</form>
+<p><a href="/expenses">Back to expenses</a></p>
+{% endblock %}
