@@ -1,4 +1,5 @@
 # Session XV: Concepts Guide
+
 ## Web Development with Flask
 
 This session covers how to build a small web application with Flask: routes that map URLs to Python functions, Jinja templates for HTML, forms that are validated before saving, and JSON endpoints for other programs.
