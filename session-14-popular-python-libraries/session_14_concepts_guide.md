@@ -1,4 +1,5 @@
 # Session XIV: Concepts Guide
+
 ## Leveraging Popular Python Libraries
 
 This session covers five widely used libraries: `requests` for HTTP, pandas for tables, DuckDB for SQL queries, Matplotlib for charts, and Beautiful Soup for HTML, plus a workflow for learning any new library.
