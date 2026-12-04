@@ -220,4 +220,3 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-*_cache.json
