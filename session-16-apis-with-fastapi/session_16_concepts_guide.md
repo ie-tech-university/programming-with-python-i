@@ -1,4 +1,5 @@
 # Session XVI: Concepts Guide
+
 ## APIs with FastAPI
 
 Create modern APIs with FastAPI, Pydantic models, OpenAPI docs.
@@ -123,13 +124,13 @@ The update and delete endpoints in section 7 reuse `EXPENSES` and `find_expense(
 
 ## 6. FastAPI vs Flask
 
-| Feature | Flask | FastAPI |
-|---------|-------|---------|
-| Speed | Good; `async` views since Flask 2.0 | Very good; built for `async def` (plain `def` also works, as in this session) |
-| Validation | Manual | Automatic (Pydantic) |
-| API Docs | Manual | Auto-generated |
-| Type Hints | Optional | Central to validation and docs |
-| Best For | Web apps + APIs | Pure APIs |
+| Feature    | Flask                                 | FastAPI                                                                           |
+| ---------- | ------------------------------------- | --------------------------------------------------------------------------------- |
+| Speed      | Good; `async` views since Flask 2.0 | Very good; built for `async def` (plain `def` also works, as in this session) |
+| Validation | Manual                                | Automatic (Pydantic)                                                              |
+| API Docs   | Manual                                | Auto-generated                                                                    |
+| Type Hints | Optional                              | Central to validation and docs                                                    |
+| Best For   | Web apps + APIs                       | Pure APIs                                                                         |
 
 ---
 
@@ -151,7 +152,6 @@ ERROR       raise HTTPException(status_code=404)
 ```
 
 ---
-
 
 ---
 
@@ -196,6 +196,7 @@ HTTP reserves `PATCH` for partial updates; `@app.patch` works the same way.
 ## 8. Good API Hygiene
 
 A professional API should:
+
 - validate request bodies early
 - return clear status codes
 - keep endpoint logic simple
@@ -203,7 +204,6 @@ A professional API should:
 - avoid mixing business rules with transport code
 
 This is why FastAPI is so popular: it makes many of these habits easy to follow.
-
 
 ---
 
@@ -243,7 +243,6 @@ This is a powerful idea because it moves validation to the boundary of the appli
 - invalid data is rejected early and clearly
 
 This is one reason FastAPI is so popular in modern Python backends.
-
 
 ---
 
