@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Expense</title>
+</head>
+<body>
+    <h1>Add Expense</h1>
+    {% if error %}
+    <p style="color: red;">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('new_expense') }}">
+        <p>
+            <label>Category
+                <input type="text" name="category" value="{{ form.get('category', '') }}" required>
+            </label>
+        </p>
+        <p>
+            <label>Amount
+                <input type="number" name="amount" step="0.01" min="0.01" value="{{ form.get('amount', '') }}" required>
+            </label>
+        </p>
+        <p>
+            <label>Description
+                <input type="text" name="description" value="{{ form.get('description', '') }}">
+            </label>
+        </p>
+        <button type="submit">Save</button>
+    </form>
+    <p><a href="{{ url_for('list_expenses') }}">Back to expenses</a></p>
+</body>
+</html>
