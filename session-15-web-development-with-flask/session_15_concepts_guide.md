@@ -12,7 +12,7 @@ Flask is a lightweight Python web framework: it maps URLs to Python functions. T
 **How to read this example:** `Flask(__name__)` creates the application and its route registry. `@app.route("/")` registers `home()` for the address `/`, and its returned string becomes the response body. The main guard starts the development server only when the file is run directly.
 
 ```python
-from flask import Flask
+from flask import $Flask
 
 app = Flask(__name__)
 

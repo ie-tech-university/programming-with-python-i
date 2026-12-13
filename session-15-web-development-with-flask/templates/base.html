@@ -1,0 +1,9 @@
+<!doctype html>
+<html>
+<head><title>Budget</title></head>
+<body>
+  <nav><a href="{{ url_for('expenses') }}">Expenses</a> | <a href="{{ url_for('add_expense') }}">Add expense</a></nav>
+  <hr>
+  {% block content %}{% endblock %}
+</body>
+</html>
