@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Expense</title>
+</head>
+<body>
+    <h1>Add Expense</h1>
+    <form method="post">
+        <label>Category: <input type="text" name="category"></label><br>
+        <label>Amount: <input type="text" name="amount"></label><br>
+        <label>Description: <input type="text" name="description"></label><br>
+        <button type="submit">Save</button>
+    </form>
+    <a href="{{ url_for('show_expenses') }}">Back to list</a>
+</body>
+</html>

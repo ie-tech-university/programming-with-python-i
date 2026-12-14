@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expenses</title>
+</head>
+<body>
+    <h1>Expenses</h1>
+    <table border="1">
+        <tr>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Description</th>
+        </tr>
+        {% for expense in expenses %}
+        <tr>
+            <td>{{ expense.category }}</td>
+            <td>{{ "%.2f"|format(expense.amount) }}</td>
+            <td>{{ expense.description }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <p>Total: {{ "%.2f"|format(expenses|sum(attribute="amount")) }}</p>
+    <a href="{{ url_for('new_expense') }}">Add expense</a>
+</body>
+</html>
