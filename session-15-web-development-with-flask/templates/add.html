@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>New expense</h2>
+<form method="post">
+  <label>Category <input name="category"></label><br>
+  <label>Amount <input name="amount"></label><br>
+  <label>Description <input name="description"></label><br>
+  <button type="submit">Add</button>
+</form>
+{% endblock %}
