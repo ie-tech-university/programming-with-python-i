@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><title>Expenses</title></head><body>
+<h1>Expenses</h1><table>
+<thead><tr><th>Category</th><th>Amount</th><th>Description</th></tr></thead>
+<tbody>{% for expense in expenses %}
+<tr><td>{{ expense.category }}</td><td>{{ '%.2f'|format(expense.amount) }}</td>
+<td>{{ expense.description }}</td></tr>
+{% else %}<tr><td colspan="3">No expenses yet.</td></tr>{% endfor %}</tbody>
+</table><a href="/expenses/new">Add an expense</a></body></html>
