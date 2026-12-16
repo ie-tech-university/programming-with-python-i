@@ -1,6 +1,6 @@
 # Save as app.py and run with: uv run app.py
 
-from flask import Flask, abort
+from flask import Flask, abort, render_template
 from markupsafe import escape
 
 EXPENSES = [
@@ -37,6 +37,19 @@ def show_expense(expense_id):
             return f"{e['id']}: {e['category']}: {e['amount']}"
         
     abort(404)
+    
+    
+EXPENSES2 = [
+    {"category": "Food", "amount": 25.50, "description": "Lunch"},
+    {"category": "Transport", "amount": 30.00, "description": "Metro"},
+    {"category": "Entertainment", "amount": 120.00, "description": "Concert"},
+]
+
+# TODO: Route that renders template with expenses
+@app.route("/expenses")
+def expenses():
+    return render_template("expenses.html", expenses=EXPENSES2)
+# TODO: Create templates/expenses.html with a for loop table
 
 
 if __name__ == "__main__":
