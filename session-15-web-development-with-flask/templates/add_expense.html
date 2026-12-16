@@ -1,0 +1,8 @@
+<h1>Add Expense</h1>
+{% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+<form method="post">
+    <input type="text" name="category" placeholder="Category">
+    <input type="number" step="0.01" name="amount" placeholder="Amount">
+    <input type="text" name="description" placeholder="Description">
+    <button type="submit">Add</button>
+</form>
