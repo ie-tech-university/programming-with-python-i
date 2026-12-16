@@ -1,6 +1,6 @@
 # Save as app.py and run with: uv run app.py
 
-from flask import Flask, abort, render_template, request, redirect, url_for
+from flask import Flask, abort, render_template, request, redirect, url_for, jsonify
 from markupsafe import escape
 
 EXPENSES = [
@@ -76,6 +76,35 @@ def add_expense():
                      "category": category, "amount": amount})
     
     return redirect(url_for("expenses"))
+
+# TODO: GET /api/expenses -> return all as JSON
+@app.route("/api/expenses")
+def api_expenses():
+    return jsonify(EXPENSES)
+
+# TODO: POST /api/expenses -> validate request.get_json(), add the expense, return it with 201
+@app.route("/api/expenses", methods=["POST"])
+def api_create_expense():
+    data = request.get_json(silent=True) or {}
+    category = data.get("category")
+    amount = data.get("amount")
+    if not category or not isinstance(amount, (int, float)):
+        error = "category and a numeric amount are required"
+        return jsonify({"error": error}), 400
+    expense = {"id": len(EXPENSES) + 1,
+               "category": category, "amount": amount}
+    EXPENSES.append(expense)
+    return jsonify(expense), 201
+    
+
+# TODO: GET /api/expenses/<int:expense_id> -> return one or 404
+@app.route("/api/expenses/<int:expense_id>")
+def api_expense(expense_id):
+    for e in EXPENSES:
+        if e["id"] == expense_id:
+            return jsonify(e)
+        
+    return jsonify({"error": "Expense not found"}), 404
 
 
 if __name__ == "__main__":
