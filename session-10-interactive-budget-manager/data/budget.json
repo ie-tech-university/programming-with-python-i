@@ -1,0 +1,16 @@
+[
+  {
+    "amount": 300.0,
+    "category": "Salary",
+    "description": "testing",
+    "is_income": true,
+    "date": "2026-12-17"
+  },
+  {
+    "amount": 50.0,
+    "category": "Food",
+    "description": "apple",
+    "is_income": false,
+    "date": "2026-12-17"
+  }
+]

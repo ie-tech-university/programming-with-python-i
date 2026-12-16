@@ -1,0 +1,3 @@
+date,category,description,amount,is_income
+2026-12-17,Salary,testing,300.0,True
+2026-12-17,Food,apple,50.0,False
