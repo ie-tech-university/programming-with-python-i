@@ -1,6 +1,6 @@
 # Save as app.py and run with: uv run app.py
 
-from flask import Flask, abort, render_template
+from flask import Flask, abort, render_template, request, redirect, url_for
 from markupsafe import escape
 
 EXPENSES = [
@@ -50,6 +50,32 @@ EXPENSES2 = [
 def expenses():
     return render_template("expenses.html", expenses=EXPENSES2)
 # TODO: Create templates/expenses.html with a for loop table
+
+
+
+# TODO: @app.route("/expenses/new", methods=["GET", "POST"])
+@app.route("/expenses/new", methods=["GET", "POST"])
+def add_expense():
+    # TODO: On GET: render the form template
+    if request.method == "GET":
+        return render_template("add.html")
+    # TODO: On POST: read and validate the form data (400 if invalid), append to EXPENSES, redirect
+    category = request.form.get("category", "").strip()
+    amount_text = request.form.get("amount", "").strip()
+    
+    if not category:
+        return "Category is required.",400
+    
+    try:
+        amount = float(amount_text)
+    except (ValueError, TypeError):
+        return "Amount must be a number.", 400
+    
+    
+    EXPENSES2.append({"id": len(EXPENSES2) + 1,
+                     "category": category, "amount": amount})
+    
+    return redirect(url_for("expenses"))
 
 
 if __name__ == "__main__":
