@@ -1,4 +1,5 @@
 # Session XVII: Concepts Guide
+
 ## Data Analysis with pandas and duckdb
 
 Load, filter, group, aggregate, merge data with pandas and DuckDB SQL.
@@ -125,13 +126,13 @@ duckdb.sql("SELECT * FROM df WHERE amount > 100").show()
 
 ## 7. pandas vs DuckDB
 
-| Task | pandas | DuckDB |
-|------|--------|--------|
-| Load CSV | `pd.read_csv()` | `FROM 'file.csv'` |
-| Filter | `df[df["x"]>5]` | `WHERE x > 5` |
-| Group | `df.groupby("x")["y"].sum()` | `SUM(y) … GROUP BY x` |
-| Join | `df.merge()` | `JOIN` |
-| Syntax | Python methods | SQL |
+| Task     | pandas                         | DuckDB                   |
+| -------- | ------------------------------ | ------------------------ |
+| Load CSV | `pd.read_csv()`              | `FROM 'file.csv'`      |
+| Filter   | `df[df["x"]>5]`              | `WHERE x > 5`          |
+| Group    | `df.groupby("x")["y"].sum()` | `SUM(y) … GROUP BY x` |
+| Join     | `df.merge()`                 | `JOIN`                 |
+| Syntax   | Python methods                 | SQL                      |
 
 ---
 
@@ -148,7 +149,6 @@ MERGE       df.merge(df2, on="key")  /  JOIN ... ON
 ```
 
 ---
-
 
 ---
 
@@ -169,6 +169,7 @@ Real analysis is not only about plotting charts. It is also about asking the rig
 ```
 
 A good data analyst should always check:
+
 - are there missing values?
 - are columns typed correctly?
 - are there duplicates or inconsistent labels?
@@ -187,7 +188,6 @@ A good data analyst should always check:
 - Forgetting that data quality matters more than fancy visuals
 
 The best analysis is honest, repeatable, and easy to explain.
-
 
 ---
 
@@ -223,7 +223,6 @@ When you clean data, you are doing engineering work:
 - checking for duplicates
 
 Only after that are you ready to plot, compare, or explain patterns.
-
 
 ---
 
