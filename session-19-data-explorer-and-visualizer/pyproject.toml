@@ -1,0 +1,15 @@
+[project]
+name = "country-data-explorer"
+version = "0.1.0"
+description = "Streamlit dashboard that fetches country data from the REST Countries API, stores it locally and analyzes it with DuckDB."
+readme = "README.md"
+authors = [
+    { name = "Oscar Weishut" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.0",
+    "pandas>=2.0",
+    "requests>=2.31",
+    "streamlit>=1.35",
+]

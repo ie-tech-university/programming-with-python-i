@@ -1,0 +1,8 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+
+# Raw API downloads (re-fetched from the API); data/processed/ is kept
+data/raw/
