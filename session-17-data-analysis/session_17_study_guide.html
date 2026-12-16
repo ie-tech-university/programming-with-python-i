@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 17 Study Guide: pandas + DuckDB</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1f2328; --muted:#5b6470; --line:#e4e1da;
+    --accent:#2f6f5e; --accent-soft:#e3f0ec; --warn:#9a5b13; --warn-soft:#fbf0e1;
+    --bad:#a33a3a; --bad-soft:#f8e6e6; --code:#f4f2ed; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16181b; --panel:#1d2024; --ink:#e7e5e0; --muted:#9aa3ad; --line:#30343a;
+      --accent:#6cc3a6; --accent-soft:#1f322c; --warn:#e2a560; --warn-soft:#352a1c;
+      --bad:#e88; --bad-soft:#3a2224; --code:#23272c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+  .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1180px;margin:0 auto}
+  nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);font-size:14px}
+  nav b{display:block;margin:14px 0 6px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  nav a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px}
+  nav a:hover{background:var(--accent-soft)}
+  main{padding:36px 48px 120px;min-width:0}
+  h1{font-size:30px;margin:0 0 6px} h2{font-size:23px;margin:56px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+  h3{font-size:17px;margin:26px 0 8px}
+  p,li{max-width:74ch} .lede{color:var(--muted);font-size:17px}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font:13.5px/1.5 var(--mono);margin:10px 0}
+  pre code{background:none;padding:0;font-size:inherit}
+  pre.out{background:var(--panel);border-style:dashed;color:var(--muted)}
+  pre.out::before{content:"output";display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;color:var(--accent)}
+  .c{color:#8a8f98}
+  .box{border-radius:8px;padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--panel)}
+  .box.tip{border-left:4px solid var(--accent)} .box.warn{border-left:4px solid var(--warn);background:var(--warn-soft)}
+  .box.bad{border-left:4px solid var(--bad);background:var(--bad-soft)}
+  .box > :first-child{margin-top:0} .box > :last-child{margin-bottom:0}
+  table.t{border-collapse:collapse;font:13.5px var(--mono);margin:10px 0}
+  table.t th,table.t td{border:1px solid var(--line);padding:4px 10px;text-align:left}
+  table.t th{background:var(--code)}
+  table.t tr.on td{background:var(--accent-soft)} table.t tr.off td{opacity:.4}
+  table.cmp{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+  table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr} nav{display:none} main{padding:24px 18px} .grid2{grid-template-columns:1fr}}
+  details{border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0;background:var(--panel)}
+  summary{cursor:pointer;font-weight:600}
+  .ex{border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:18px 0;background:var(--panel)}
+  .ex h3{margin-top:0}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px;font-family:var(--mono)}
+  .ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px}
+  .ctrl select,.ctrl label{font:inherit}
+  .flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:12px 0}
+  .flow > div{flex:1;min-width:150px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);font-size:13.5px}
+  .flow > div b{display:block;color:var(--accent);margin-bottom:4px}
+  ol.check li, ul.check li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <b>Foundations</b>
+  <a href="#model">1. The mental model</a>
+  <a href="#inspect">2. Inspecting a table</a>
+  <a href="#filter">3. Filtering with masks</a>
+  <a href="#cols">4. New columns & dates</a>
+  <a href="#group">5. groupby</a>
+  <a href="#duck">6. DuckDB SQL</a>
+  <a href="#merge">7. Merging</a>
+  <a href="#report">8. Printing a report</a>
+  <a href="#clean">9. Cleaning data</a>
+  <b>The lab</b>
+  <a href="#ex1">Exercise 1</a>
+  <a href="#ex2">Exercise 2</a>
+  <a href="#ex3">Exercise 3</a>
+  <a href="#ex4">Exercise 4</a>
+  <a href="#ex5">Exercise 5</a>
+  <a href="#ex6">Exercise 6</a>
+  <b>Extras</b>
+  <a href="#errors">Error decoder</a>
+</nav>
+<main>
+<h1>Session 17: Data Analysis with pandas & DuckDB</h1>
+<p class="lede">Everything you need to work through the six exercises yourself. All the examples use a <b>coffee-shop sales table</b> rather than the lab's expense data, so you learn the pattern and then apply it. Nothing here gives you the exercise answers.</p>
+
+<div class="box tip"><p><b>Your setup:</b> the project's <code>.venv</code> has <b>pandas 3.1</b> and <b>DuckDB 2.0</b>. Pick that interpreter as your notebook kernel; the system Python doesn't have pandas. pandas 3 behaves slightly differently from older tutorials you might find online. Where that matters, this guide points it out.</p></div>
+
+<p>Here is the example table used throughout the guide:</p>
+<pre><code>import pandas as pd
+
+sales = pd.DataFrame({
+    "date":  ["2026-04-02", "2026-04-02", "2026-04-09", "2026-05-01", "2026-05-03", "2026-05-20"],
+    "drink": ["Latte", "Tea", "Latte", "Mocha", "Tea", "Latte"],
+    "size":  ["L", "S", "S", "L", "L", "L"],
+    "price": [4.5, 2.0, 3.5, 5.0, 2.5, 4.5],
+})</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="model">1. The mental model</h2>
+<p>A <b>DataFrame</b> is a table. Each column is a <b>Series</b>: a 1-D array of values that all share one type. The bold numbers on the left are the <b>index</b> (row labels).</p>
+<pre><code>sales["price"]          <span class="c"># one column  → a Series</span>
+sales[["drink", "price"]]  <span class="c"># list of columns → a DataFrame (note the double brackets)</span></code></pre>
+<p>The key idea in pandas is that <b>you operate on whole columns at once</b> and never write a <code>for</code> loop over rows. For example, <code>sales["price"] * 2</code> doubles every price in one go. This is called <i>vectorization</i>. If you catch yourself writing <code>for row in ...</code> to compute something, there is almost always a column-level way to do it.</p>
+<p>The dictionary you pass to <code>pd.DataFrame({...})</code> maps <b>column name → list of values</b>, and every list must have the same length. That is how the lab's Exercise 1 builds its <code>df</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="inspect">2. Inspecting a table</h2>
+<p>Before you calculate anything, ask four questions: how big is the table, what types do the columns have, what do the rows look like, and what are the numbers like?</p>
+<table class="cmp">
+<tr><th>Tool</th><th>Kind</th><th>Answers</th></tr>
+<tr><td><code>df.shape</code></td><td><b>attribute</b> (no parentheses)</td><td>(rows, columns) as a tuple</td></tr>
+<tr><td><code>df.dtypes</code></td><td><b>attribute</b></td><td>type of each column</td></tr>
+<tr><td><code>df.head(n)</code></td><td>method</td><td>first n rows (5 by default)</td></tr>
+<tr><td><code>df.describe()</code></td><td>method</td><td>count/mean/std/min/quartiles/max of <i>numeric</i> columns</td></tr>
+<tr><td><code>df.isna().sum()</code></td><td>method chain</td><td>missing values per column</td></tr>
+<tr><td><code>df.duplicated().sum()</code></td><td>method chain</td><td>number of rows that repeat an earlier row</td></tr>
+</table>
+<pre><code>print(sales.shape)
+print(sales.dtypes)
+print(sales.describe())</code></pre>
+<pre class="out">(6, 4)
+date         str
+drink        str
+size         str
+price    float64
+dtype: object
+          price
+count  6.000000
+mean   3.666667
+...
+max    5.000000</pre>
+<div class="box warn"><p><b>Common mistakes:</b> <code>df.shape()</code> raises <code>TypeError: 'tuple' object is not callable</code> because <code>shape</code> is an attribute, not a method. <code>df.describe</code> without parentheses prints the method object instead of the summary. Also note that in a notebook only the <i>last</i> expression in a cell is displayed. Use <code>print()</code> (or <code>display()</code>) when you want to see several results from one cell.</p></div>
+<p><b>Reading dtypes:</b> <code>float64</code>/<code>int64</code> mean numbers. <code>str</code> means text (pandas 3; older versions showed <code>object</code>). If a column you expected to be numeric shows <code>str</code> or <code>object</code>, at least one value in it is text, and maths on that column will fail or give nonsense. Notice that <code>describe()</code> skipped <code>date</code>: dates stored as text are just strings until you convert them (see section 4).</p>
+
+<!-- ============================================================ -->
+<h2 id="filter">3. Filtering rows with Boolean masks</h2>
+<p>A comparison on a column returns a Series of <code>True</code>/<code>False</code>, one per row. That Series is called a <b>mask</b>. Putting a mask inside <code>df[...]</code> keeps only the <code>True</code> rows.</p>
+<pre><code>mask = sales["price"] > 4      <span class="c"># [True, False, False, True, False, True]</span>
+sales[mask]                    <span class="c"># the 3 rows where price > 4</span></code></pre>
+<p>To combine conditions, use <code>&amp;</code> (and), <code>|</code> (or), <code>~</code> (not), and <b>wrap each condition in parentheses</b>:</p>
+<pre><code>big_lattes = sales[(sales["drink"] == "Latte") &amp; (sales["size"] == "L")]</code></pre>
+
+<h3>Try it: build a mask</h3>
+<div class="ctrl">
+  <label>drink <select id="fDrink"><option value="">(any)</option><option>Latte</option><option>Tea</option><option>Mocha</option></select></label>
+  <select id="fOp"><option value="&">&amp; (and)</option><option value="|">| (or)</option></select>
+  <label>price &gt; <select id="fPrice"><option value="">(no condition)</option><option>2</option><option>3</option><option>4</option></select></label>
+</div>
+<pre id="maskCode"></pre>
+<table class="t" id="maskTable"></table>
+
+<div class="box bad"><p><b>Why not <code>and</code>?</b> Python's <code>and</code>/<code>or</code> need a single True/False, but a column holds many values, so pandas raises <code>ValueError: The truth value of a Series is ambiguous</code>. The parentheses matter because <code>&amp;</code> binds tighter than <code>==</code>. Without them, <code>a == "x" &amp; b &gt; 4</code> is read as <code>a == ("x" &amp; b) &gt; 4</code>, which is an error.</p></div>
+<p>Text comparisons are exact: <code>"Latte"</code> ≠ <code>"latte"</code> ≠ <code>" Latte"</code>. That's why cleaning (section 9) matters.</p>
+
+<!-- ============================================================ -->
+<h2 id="cols">4. Creating columns & working with dates</h2>
+<p>To add a column, assign to a new name. The right-hand side is computed for every row at once:</p>
+<pre><code>s = sales.copy()
+s["tip"] = s["price"] * 0.10              <span class="c"># a number times a column</span>
+s["price_with_tip"] = s["price"] + s["tip"]  <span class="c"># a column plus a column, row by row</span></code></pre>
+
+<h3>Dates</h3>
+<p>The <code>date</code> column is just text. Convert it with <code>pd.to_datetime</code>, and then the <code>.dt</code> accessor gives you the parts of each date:</p>
+<pre><code>s["date"] = pd.to_datetime(s["date"], errors="coerce")  <span class="c"># bad dates → NaT (missing) instead of crashing</span>
+s["weekday"] = s["date"].dt.day_name()
+<span class="c"># also: .dt.year  .dt.month  .dt.day  .dt.month_name()</span></code></pre>
+<pre class="out">        date  drink size  price   tip    weekday
+0 2026-04-02  Latte    L    4.5  0.45   Thursday
+...
+5 2026-05-20  Latte    L    4.5  0.45  Wednesday</pre>
+<p>Calling <code>.dt</code> on a text column raises <code>AttributeError: Can only use .dt accessor with datetimelike values</code>. That error means you forgot to convert first.</p>
+
+<div class="box warn"><p><b>Adding columns to a filtered table.</b> A filtered result like <code>sales[mask]</code> is a new table derived from <code>sales</code>. If you want to add columns to it, take an explicit copy first: <code>subset = sales[mask].copy()</code>. In pandas 3 this keeps things clear and safe. In older pandas, leaving out <code>.copy()</code> gave you the infamous <code>SettingWithCopyWarning</code>. Also decide deliberately whether a new column belongs on the <i>whole</i> table or only on the filtered subset.</p></div>
+
+<!-- ============================================================ -->
+<h2 id="group">5. groupby: split → apply → combine</h2>
+<p><code>groupby</code> answers questions of the form "<b>for each</b> X, what is the Y?" It splits the rows into groups, runs a function on each group, and glues the results back together.</p>
+<div class="flow">
+  <div><b>1. Split by drink</b>Latte: 4.5, 3.5, 4.5<br>Tea: 2.0, 2.5<br>Mocha: 5.0</div>
+  <div><b>2. Apply sum</b>Latte → 12.5<br>Tea → 4.5<br>Mocha → 5.0</div>
+  <div><b>3. Combine</b>one row per drink, and the drink name becomes the <i>index</i></div>
+</div>
+<pre><code>sales.groupby("drink")["price"].sum()     <span class="c"># one statistic → a Series</span>
+
+<span class="c"># several statistics with names you choose ("named aggregation"):</span>
+summary = (
+    sales.groupby("drink")
+         .agg(revenue=("price", "sum"),
+              avg_price=("price", "mean"),
+              n=("price", "count"))
+         .sort_values("revenue", ascending=False)
+)</code></pre>
+<pre class="out">       revenue  avg_price  n
+drink
+Latte     12.5   4.166667  3
+Mocha      5.0   5.000000  1
+Tea        4.5   2.250000  2</pre>
+<p>The pattern is <code>new_name=("source_column", "function")</code>. Useful function names include <code>"sum"</code>, <code>"mean"</code>, <code>"count"</code>, <code>"min"</code>, <code>"max"</code>, <code>"median"</code> and <code>"size"</code>.</p>
+
+<h3>Finding "the top one"</h3>
+<p>There are two common ways to find the drink with the highest revenue:</p>
+<ul>
+  <li><code>summary["revenue"].idxmax()</code> returns the <i>index label</i> of the maximum, here <code>'Latte'</code>.</li>
+  <li>Sort descending and take the first row: <code>summary.index[0]</code> or <code>summary.head(1)</code>.</li>
+</ul>
+
+<h3><code>count</code> vs <code>size</code></h3>
+<p><code>"count"</code> counts <b>non-missing</b> values in the column. <code>"size"</code> counts <b>rows</b>, including missing values. On clean data they agree. When they disagree, you have missing values.</p>
+
+<h3>Index or column?</h3>
+<p>After <code>groupby("drink")</code>, <code>drink</code> moves into the index. If you need it back as a normal column (to merge, for instance), use <code>groupby("drink", as_index=False)</code> or add <code>.reset_index()</code> at the end.</p>
+
+<!-- ============================================================ -->
+<h2 id="duck">6. DuckDB: the same questions in SQL</h2>
+<p>DuckDB is a SQL database that runs inside Python. Its neat trick is that it can query <b>a pandas DataFrame by its variable name</b>:</p>
+<pre><code>import duckdb
+
+result = duckdb.sql("""
+    SELECT drink,
+           SUM(price)   AS revenue,
+           COUNT(price) AS n
+    FROM sales                 -- ← the Python variable named sales
+    WHERE size = 'L'
+    GROUP BY drink
+    ORDER BY revenue DESC
+""")
+result.show()      <span class="c"># pretty-print</span>
+df_out = result.df()  <span class="c"># or get a pandas DataFrame back</span></code></pre>
+<pre class="out">   drink  revenue  n
+0  Latte      9.0  2
+1  Mocha      5.0  1
+2    Tea      2.5  1</pre>
+
+<h3>Reading a SQL query</h3>
+<p>You <i>write</i> the clauses in one order, but SQL <i>runs</i> them in a different order. Read them in the running order:</p>
+<div class="flow">
+  <div><b>FROM</b>which table</div>
+  <div><b>WHERE</b>keep which rows (before grouping)</div>
+  <div><b>GROUP BY</b>form buckets</div>
+  <div><b>SELECT</b>compute output columns & aggregates</div>
+  <div><b>ORDER BY</b>sort the result</div>
+</div>
+
+<h3>pandas ↔ SQL dictionary</h3>
+<table class="cmp">
+<tr><th>pandas</th><th>SQL</th></tr>
+<tr><td><code>df[df["price"] &gt; 4]</code></td><td><code>WHERE price &gt; 4</code></td></tr>
+<tr><td><code>(a) &amp; (b)</code> / <code>(a) | (b)</code></td><td><code>a AND b</code> / <code>a OR b</code></td></tr>
+<tr><td><code>== "Latte"</code></td><td><code>= 'Latte'</code> (one <code>=</code>, <b>single</b> quotes for text)</td></tr>
+<tr><td><code>.groupby("drink")</code></td><td><code>GROUP BY drink</code></td></tr>
+<tr><td><code>.agg(total=("price","sum"))</code></td><td><code>SUM(price) AS total</code></td></tr>
+<tr><td><code>"mean"</code> / <code>"count"</code></td><td><code>AVG(price)</code> / <code>COUNT(price)</code></td></tr>
+<tr><td><code>"size"</code> (all rows)</td><td><code>COUNT(*)</code></td></tr>
+<tr><td><code>.sort_values("x", ascending=False)</code></td><td><code>ORDER BY x DESC</code></td></tr>
+<tr><td><code>df["tip"] = df["price"] * 0.1</code></td><td><code>SELECT *, price * 0.1 AS tip</code></td></tr>
+<tr><td><code>pd.to_datetime(...).dt.month</code></td><td><code>month(CAST(date AS DATE))</code></td></tr>
+<tr><td><code>a.merge(b, on="k", how="left")</code></td><td><code>FROM a LEFT JOIN b ON a.k = b.k</code></td></tr>
+</table>
+<div class="box warn">
+<p><b>SQL gotchas:</b></p>
+<ul>
+<li>In SQL, double quotes <code>"Latte"</code> mean a <i>column name</i>. Text values need single quotes: <code>'Latte'</code>. Using triple-quoted Python strings <code>"""..."""</code> lets you write single quotes inside comfortably.</li>
+<li><code>COUNT(column)</code> skips NULLs (like pandas <code>count</code>), but <code>COUNT(*)</code> counts every row (like <code>size</code>).</li>
+<li>Your lab's <code>date</code> column is text. To get a month out of it in SQL you need to cast it to a date first.</li>
+<li>Rounding for display: <code>ROUND(AVG(price), 2)</code>.</li>
+</ul>
+</div>
+<p><b>Check your work:</b> the point of Exercise 4 is that your SQL output should <b>match</b> your pandas output from Exercises 2 and 3. If the numbers differ, one of the two has a logic error. That comparison is a powerful habit.</p>
+
+<!-- ============================================================ -->
+<h2 id="merge">7. Merging tables</h2>
+<p><code>merge</code> lines up two tables on a shared <b>key</b> column, like a SQL JOIN. Example: compare each drink's revenue with a monthly target.</p>
+<div class="grid2">
+<div>
+<p><b>Left:</b> revenue per drink</p>
+<pre><code>per_drink = sales.groupby(
+    "drink", as_index=False
+)["price"].sum()</code></pre>
+<table class="t"><tr><th>drink</th><th>price</th></tr><tr><td>Latte</td><td>12.5</td></tr><tr><td>Mocha</td><td>5.0</td></tr><tr><td>Tea</td><td>4.5</td></tr></table>
+</div>
+<div>
+<p><b>Right:</b> targets</p>
+<pre><code>targets = pd.DataFrame({
+  "drink": ["Latte","Tea","Cold brew"],
+  "target": [10, 5, 8]})</code></pre>
+<table class="t"><tr><th>drink</th><th>target</th></tr><tr><td>Latte</td><td>10</td></tr><tr><td>Tea</td><td>5</td></tr><tr><td>Cold brew</td><td>8</td></tr></table>
+</div>
+</div>
+<pre><code>merged = per_drink.merge(targets, on="drink", how="left")
+merged["gap"] = merged["target"] - merged["price"]</code></pre>
+<pre class="out">   drink  price  target  gap
+0  Latte   12.5    10.0 -2.5
+1  Mocha    5.0     NaN  NaN     ← no target exists for Mocha
+2    Tea    4.5     5.0  0.5
+                                 ← Cold brew vanished: it wasn't in the LEFT table</pre>
+
+<h3>The <code>how=</code> argument decides which rows survive</h3>
+<table class="cmp">
+<tr><th>how</th><th>Keeps</th><th>In this example</th></tr>
+<tr><td><code>"left"</code></td><td>every row of the left table</td><td>Latte, Mocha (target NaN), Tea</td></tr>
+<tr><td><code>"right"</code></td><td>every row of the right table</td><td>Latte, Tea, Cold brew (price NaN)</td></tr>
+<tr><td><code>"inner"</code></td><td>only keys present in both</td><td>Latte, Tea</td></tr>
+<tr><td><code>"outer"</code></td><td>everything from both</td><td>all four</td></tr>
+</table>
+<p>Think about which table is "the list of things I must report on", and put that one on the left. It is also worth knowing that the left/right order is just whatever table comes before <code>.merge(...)</code> versus the one passed inside it.</p>
+
+<div class="box bad">
+<p><b>NaN traps after a merge:</b></p>
+<ul>
+<li>Any arithmetic with <code>NaN</code> gives <code>NaN</code>. Any comparison with <code>NaN</code> gives <code>False</code>. So <code>merged["price"] &gt; merged["target"]</code> quietly says <code>False</code> for Mocha, which reads as "fine" even though there's no target at all. Detect such rows with <code>.isna()</code> and report them explicitly.</li>
+<li>Only use <code>.fillna(0)</code> if "missing" really <i>means</i> zero. A drink with no sales really did sell 0, but a drink with no target does <b>not</b> have a target of 0.</li>
+<li>If the right table has the same key twice, merge duplicates rows and your totals inflate. Check with <code>targets["drink"].duplicated().any()</code>.</li>
+<li>Always aggregate <b>before</b> you merge when comparing against per-category numbers. Otherwise you compare each single transaction against the whole budget.</li>
+</ul>
+</div>
+
+<p><b>A flag column</b> is just a comparison saved as a column: <code>merged["over_target"] = merged["price"] &gt; merged["target"]</code>. You can then filter with it: <code>merged[merged["over_target"]]</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="report">8. Printing a readable report</h2>
+<p>To print one line per row, loop over the (small, already-summarized) table. Looping is fine <i>here</i> because the maths is already done:</p>
+<pre><code>for _, row in merged.iterrows():        <span class="c"># _ = index, row = a Series you index by column name</span>
+    print(f"{row['drink']:&lt;10}{row['price']:&gt;8.2f}")</code></pre>
+<pre class="out">Latte        12.50
+Mocha         5.00
+Tea           4.50</pre>
+<h3>f-string format spec cheat sheet</h3>
+<table class="cmp">
+<tr><th>Spec</th><th>Meaning</th><th>Example → result</th></tr>
+<tr><td><code>:&lt;10</code></td><td>left-align in 10 chars</td><td><code>f"{'Tea':&lt;10}|"</code> → <code>Tea       |</code></td></tr>
+<tr><td><code>:&gt;8</code></td><td>right-align in 8 chars</td><td>good for number columns</td></tr>
+<tr><td><code>:.2f</code></td><td>2 decimal places</td><td><code>4.5</code> → <code>4.50</code></td></tr>
+<tr><td><code>:,.2f</code></td><td>thousands separator + 2 decimals</td><td><code>1850</code> → <code>1,850.00</code></td></tr>
+<tr><td><code>:&gt;8.2f</code></td><td>combine: aligned and rounded</td><td><code>   12.50</code></td></tr>
+</table>
+<p>A conditional expression lets you print a status word: <code>"OVER" if flag else "ok"</code>. Remember the NaN case from section 7. It needs its own wording, such as "no budget set".</p>
+<p>A good report also states <b>context</b>: the period covered, the units, and totals. For example, "Latte made €12.50 of €22.00 in April to May" says much more than "Latte is highest".</p>
+
+<!-- ============================================================ -->
+<h2 id="clean">9. Cleaning messy data</h2>
+<p>Real data is messy. Here is a messy version of the coffee data:</p>
+<pre><code>raw = pd.DataFrame({
+    "drink": [" latte", "Latte", "TEA", None, "Latte"],
+    "price": ["4.5",     4.5,     "two", 3,   4.5],
+})
+print(raw.dtypes)   <span class="c"># price is object: it has text in it</span></code></pre>
+<p>Each problem has a matching tool:</p>
+<table class="cmp">
+<tr><th>Problem</th><th>Tool</th><th>Notes</th></tr>
+<tr><td>Extra spaces / mixed case</td><td><code>s.str.strip()</code>, <code>.str.lower()</code>, <code>.str.title()</code></td><td>Chain them: <code>col.str.strip().str.title()</code>. Missing values pass through as missing.</td></tr>
+<tr><td>Numbers stored as text</td><td><code>pd.to_numeric(col, errors="coerce")</code></td><td><code>"4.5"</code> becomes 4.5 and <code>"two"</code> becomes NaN, instead of crashing.</td></tr>
+<tr><td>Missing values</td><td><code>.fillna(value)</code> or <code>.dropna(subset=[...])</code></td><td>Fill when there is a sensible substitute (e.g. category <code>"Unknown"</code>). Drop when the row is unusable (no amount).</td></tr>
+<tr><td>Duplicate rows</td><td><code>.drop_duplicates()</code></td><td>Compares whole rows, so values must already be normalized to match.</td></tr>
+<tr><td>Don't damage the caller's data</td><td><code>df.copy()</code></td><td>Do this first inside a cleaning function.</td></tr>
+</table>
+<pre><code>c = raw.copy()
+c["drink"] = c["drink"].str.strip().str.title()
+c["price"] = pd.to_numeric(c["price"], errors="coerce")
+print(c)
+print(c.isna().sum())       <span class="c"># how much is missing now?</span>
+print(c.duplicated().sum()) <span class="c"># how many repeated rows?</span></code></pre>
+<pre class="out">   drink  price
+0  Latte    4.5
+1  Latte    4.5
+2    Tea    NaN
+3    NaN    3.0
+4  Latte    4.5
+drink    1
+price    1
+dtype: int64
+2</pre>
+<div class="box tip">
+<p><b>Order matters.</b> Before normalizing, <code>" latte"</code> and <code>"Latte"</code> look different, so <code>drop_duplicates()</code> would keep both. After normalizing, rows 0, 1 and 4 are identical. Ask yourself, for each step, <i>what must already be true for this step to work?</i> That question tells you the order.</p>
+<p><b>Decisions are part of the answer.</b> Is a repeated row a data-entry error, or did someone really buy two identical lattes? Is a missing category "Unknown", or should that row go? There is no single correct choice. Make one, and print a short note about what you dropped or filled so the reader knows.</p>
+</div>
+<h3>Writing it as a function</h3>
+<p>Exercise 6 wants a function that <b>takes</b> a DataFrame and <b>returns</b> the summary. The structure is: copy the input, clean it step by step, group, return. Printing belongs to the caller (or to a separate print step), which makes the function easy to reuse and test. Remember that a function ending in <code>pass</code> returns <code>None</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="lab">The lab: exercise-by-exercise roadmap</h2>
+<p>For each exercise: what it asks, which sections above you need, and questions you should be able to answer when you are done. There's no code here. That part is yours.</p>
+
+<div class="ex" id="ex1">
+<h3>Exercise 1: Load and Explore</h3>
+<p><span class="tag">§2</span> The DataFrame is already built for you. Your job is to inspect it.</p>
+<ul class="check">
+<li>Print shape, dtypes, the first rows, and the numeric summary. Watch which are attributes and which are methods.</li>
+<li>Optional extra: also load the real <code>expenses.csv</code> with <code>pd.read_csv("expenses.csv")</code>. Your notebook needs to run from this folder for that path to work.</li>
+</ul>
+<details><summary>Self-check questions</summary>
+<ol><li>Which columns does <code>describe()</code> include, and why not the others?</li>
+<li>What is the dtype of <code>date</code>? What does that mean for Exercise 2?</li>
+<li>Looking at min, median (50%) and max of <code>amount</code>: is the mean a good picture of a "typical" expense here? Why not?</li></ol></details>
+</div>
+
+<div class="ex" id="ex2">
+<h3>Exercise 2: Filter & Transform</h3>
+<p><span class="tag">§3</span><span class="tag">§4</span></p>
+<ul class="check">
+<li>Build a mask with <b>two</b> conditions (category and amount) and use it to filter.</li>
+<li>Add a tax column. The concepts guide uses a 21% rate (Spain's VAT), and a total including tax is a natural extra column.</li>
+<li>Add a month column: convert <code>date</code> first, then use <code>.dt</code>.</li>
+<li>Decide whether the new columns go on the full table or on the filtered one, and use <code>.copy()</code> if you modify a filtered result.</li>
+</ul>
+<details><summary>Self-check questions</summary>
+<ol><li>Before running the code, count by hand how many rows in the data are Food over 40. Does your filter return exactly that many?</li>
+<li>Is "over $40" <code>&gt;</code> or <code>&gt;=</code>? Would any row change if you picked the other?</li>
+<li>What would happen if one date were <code>"2026-13-45"</code>, with and without <code>errors="coerce"</code>?</li></ol></details>
+</div>
+
+<div class="ex" id="ex3">
+<h3>Exercise 3: Group & Aggregate</h3>
+<p><span class="tag">§5</span></p>
+<ul class="check">
+<li>Use one named <code>.agg(...)</code> with sum, mean and count per category.</li>
+<li>Sort by the total, largest first.</li>
+<li>Pull out the single top category name (not the whole row), and print it in a sentence with its total.</li>
+</ul>
+<details><summary>Self-check questions</summary>
+<ol><li>Do the totals per category add up to <code>df["amount"].sum()</code>? (They should. That's a great sanity check.)</li>
+<li>Do the counts add up to the number of rows from <code>shape</code>?</li>
+<li>Is the top category also the one with the highest <i>mean</i>? Why might the two rankings differ?</li></ol></details>
+</div>
+
+<div class="ex" id="ex4">
+<h3>Exercise 4: DuckDB Queries</h3>
+<p><span class="tag">§6</span></p>
+<ul class="check">
+<li>Query 1 is the Exercise 2 filter written as <code>WHERE ... AND ...</code>. Optionally compute tax and month in the SELECT too.</li>
+<li>Query 2 is the Exercise 3 summary written as <code>SUM</code>/<code>AVG</code>/<code>COUNT(amount)</code> with <code>GROUP BY</code> and <code>ORDER BY ... DESC</code>.</li>
+<li>Refer to your DataFrame by its variable name in <code>FROM</code>. Text values go in single quotes.</li>
+<li>Show results with <code>.show()</code> or convert them with <code>.df()</code>.</li>
+</ul>
+<details><summary>Self-check questions</summary>
+<ol><li>Do both queries give exactly the same numbers as your pandas versions?</li>
+<li>Why does the exercise insist on <code>COUNT(amount)</code> instead of <code>COUNT(*)</code>? When would they differ?</li>
+<li>What happens if you write <code>WHERE category = "Food"</code> with double quotes? Read the error message.</li></ol></details>
+</div>
+
+<div class="ex" id="ex5">
+<h3>Exercise 5: Merge & Report (capstone)</h3>
+<p><span class="tag">§5</span><span class="tag">§7</span><span class="tag">§8</span></p>
+<p>Work through these as separate steps:</p>
+<ol class="check">
+<li><b>Aggregate</b> expenses to one total per category, keeping category as a column, and give the total a clear name such as <code>total_spent</code>.</li>
+<li><b>Merge</b> with <code>budgets</code> on category. Choose <code>how=</code> deliberately: which table's categories must all appear in the report?</li>
+<li><b>Derive</b> <code>remaining</code> and an <code>over_budget</code> True/False column.</li>
+<li><b>Handle NaN</b> for any category with spending but no budget (or a budget but no spending). Decide what the report should say for each.</li>
+<li><b>Print</b> an aligned report: one line per category, amounts with 2 decimals, a status word, and ideally a total line and a list of over-budget categories.</li>
+</ol>
+<details><summary>Self-check questions</summary>
+<ol><li>Print the merged table before formatting anything. Does it have exactly one row per category?</li>
+<li>Pick one category and check its <code>remaining</code> by hand.</li>
+<li>If <code>budgets</code> had "Health" but nobody spent on Health, which <code>how=</code> values would show it?</li>
+<li>Would anything change if you merged the raw transactions instead of the totals? What would go wrong?</li></ol></details>
+</div>
+
+<div class="ex" id="ex6">
+<h3>Exercise 6: Cleaning + Summary Pipeline</h3>
+<p><span class="tag">§9</span><span class="tag">§5</span></p>
+<ul class="check">
+<li>Start the function by copying the input.</li>
+<li>Normalize labels: strip spaces and choose one case style.</li>
+<li>Convert amounts to numbers with coercion.</li>
+<li>Decide on missing values: fill the category? drop rows without an amount? Write your reasoning in a comment.</li>
+<li>Remove duplicates, at the right moment in the order.</li>
+<li>Group and <b>return</b> the summary, then print it outside the function in a readable way.</li>
+<li>Uncomment the example dataset and test with it. Then invent a messier test of your own (spaces, <code>"FOOD"</code>, a text amount like <code>"n/a"</code>, an exact duplicate row).</li>
+</ul>
+<details><summary>Self-check questions</summary>
+<ol><li>After your function runs, is the original DataFrame you passed in unchanged?</li>
+<li>In the example data, which rows end up in the same category after normalizing? Work it out on paper first.</li>
+<li>How many rows did your cleaning remove, and could you tell the reader that number?</li>
+<li>If you swapped the order of "normalize" and "drop duplicates", would the result change on your messier test?</li></ol></details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="errors">Error decoder</h2>
+<table class="cmp">
+<tr><th>You see</th><th>It usually means</th></tr>
+<tr><td><code>TypeError: 'tuple' object is not callable</code></td><td>You wrote <code>df.shape()</code>. <code>shape</code> is an attribute.</td></tr>
+<tr><td><code>ValueError: The truth value of a Series is ambiguous</code></td><td>You used <code>and</code>/<code>or</code> instead of <code>&amp;</code>/<code>|</code>, or forgot the parentheses.</td></tr>
+<tr><td><code>KeyError: 'Amount'</code></td><td>The column name is misspelled or capitalized differently. Check <code>df.columns</code>.</td></tr>
+<tr><td><code>AttributeError: Can only use .dt accessor with datetimelike values</code></td><td>Convert with <code>pd.to_datetime</code> first.</td></tr>
+<tr><td><code>TypeError: can't multiply sequence by non-int of type 'float'</code> / unsupported operand</td><td>The column holds text. Use <code>pd.to_numeric</code>.</td></tr>
+<tr><td><code>KeyError</code> on merge / <code>'category'</code> not found</td><td>After a groupby, the key is in the index. Use <code>as_index=False</code> or <code>reset_index()</code>.</td></tr>
+<tr><td>DuckDB <code>Binder Error: Referenced column "Food" not found</code></td><td>Double quotes in SQL mean column names. Use <code>'Food'</code>.</td></tr>
+<tr><td>DuckDB <code>Catalog Error: Table ... does not exist</code></td><td>The DataFrame variable name in <code>FROM</code> doesn't match, or that variable hasn't been created in this kernel session yet. Run the earlier cells.</td></tr>
+<tr><td><code>ModuleNotFoundError: No module named 'pandas'</code></td><td>The notebook kernel isn't the project's <code>.venv</code>.</td></tr>
+<tr><td>Function prints <code>None</code></td><td>The function is missing <code>return</code>, or still ends in <code>pass</code>.</td></tr>
+</table>
+<p style="margin-top:40px;color:var(--muted)">When you've drafted an exercise, bring it back and ask for a review. Reviewing your attempt teaches more than reading an answer.</p>
+</main>
+</div>
+
+<script>
+const rows = [
+  ["2026-04-02","Latte","L",4.5],["2026-04-02","Tea","S",2.0],["2026-04-09","Latte","S",3.5],
+  ["2026-05-01","Mocha","L",5.0],["2026-05-03","Tea","L",2.5],["2026-05-20","Latte","L",4.5]];
+const $ = id => document.getElementById(id);
+function render(){
+  const d = $("fDrink").value, op = $("fOp").value, p = $("fPrice").value;
+  const conds = [];
+  if (d) conds.push(`(sales["drink"] == "${d}")`);
+  if (p) conds.push(`(sales["price"] > ${p})`);
+  let code;
+  if (!conds.length) code = "sales            # no mask: every row";
+  else code = "sales[" + conds.join(` ${op} `) + "]";
+  $("maskCode").textContent = code;
+  $("fOp").disabled = conds.length < 2;
+  let h = "<tr><th></th><th>date</th><th>drink</th><th>size</th><th>price</th><th>mask</th></tr>";
+  let kept = 0;
+  rows.forEach((r,i) => {
+    const a = d ? r[1] === d : null, b = p ? r[3] > +p : null;
+    let m;
+    if (a === null && b === null) m = true;
+    else if (a === null) m = b; else if (b === null) m = a;
+    else m = op === "&" ? (a && b) : (a || b);
+    if (m) kept++;
+    h += `<tr class="${m ? "on" : "off"}"><td>${i}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3].toFixed(1)}</td><td>${m}</td></tr>`;
+  });
+  $("maskTable").innerHTML = h + `<tr><td colspan="6" style="opacity:1">${kept} row(s) kept</td></tr>`;
+}
+["fDrink","fOp","fPrice"].forEach(id => $(id).addEventListener("change", render));
+render();
+</script>
+</body>
+</html>
