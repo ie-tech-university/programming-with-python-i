@@ -1,0 +1,9 @@
+<table>
+  {% for e in expenses %}
+  <tr>
+    <td>{{ e.category }}</td>
+    <td>${{ "%.2f"|format(e.amount) }}</td>
+    <td>{{ e.description }}</td>
+  </tr>
+  {% endfor %}
+</table>
