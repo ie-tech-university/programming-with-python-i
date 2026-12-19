@@ -104,5 +104,36 @@ def api_create_expense():
     return jsonify(expense), 201
 
 
+client = app.test_client()
+
+response = client.get("/api/expenses")
+
+print(response.status_code)
+print(response.get_json())
+
+
+response = client.post(
+    "/api/expenses",
+    json={"category": "Food", "amount": 25.50}
+)
+
+print(response.status_code)
+print(response.get_json())
+
+
+response = client.get("/api/expenses/4")
+
+print(response.status_code)
+print(response.get_json())
+
+
+response = client.post(
+    "/api/expenses",
+    json={"amount": 25.50}
+)
+
+print(response.status_code)
+print(response.get_json())
+
 if __name__ == "__main__":
     app.run(debug=True)
